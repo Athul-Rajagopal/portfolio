@@ -1,59 +1,56 @@
-// app/api/contact/route.ts
-import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
-
-type Body = { name?: string; email?: string; subject?: string; message?: string };
-
-const SMTP_HOST = process.env.SMTP_HOST;
-const SMTP_PORT = Number(process.env.SMTP_PORT || 587);
-const SMTP_USER = process.env.SMTP_USER;
-const SMTP_PASS = process.env.SMTP_PASS;
-const CONTACT_TO = process.env.CONTACT_TO; // your business email
-
-if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !CONTACT_TO) {
-    // This error will show on server start if env is missing
-    console.warn("Missing SMTP env vars for /api/contact. Check SMTP_HOST, SMTP_USER, SMTP_PASS, CONTACT_TO.");
-}
+import nodemailer from "nodemailer";
 
 export async function POST(req: Request) {
     try {
-        const body = (await req.json()) as Body;
+        const { name, email, subject, message } = await req.json();
 
-        // basic validation on server-side
-        if (!body.name || !body.email || !body.message) {
-            return NextResponse.json({ message: "Name, email and message are required." }, { status: 400 });
+        if (!name || !email || !message) {
+            return NextResponse.json(
+                { error: "Missing required fields" },
+                { status: 400 }
+            );
         }
 
-        // build transporter
         const transporter = nodemailer.createTransport({
-            host: SMTP_HOST,
-            port: SMTP_PORT,
-            secure: SMTP_PORT === 465, // true for 465, false for other ports
+            service: "gmail",
             auth: {
-                user: SMTP_USER,
-                pass: SMTP_PASS,
+                user: process.env.SMTP_USER,
+                pass: process.env.SMTP_PASS,
             },
         });
 
-        const subject = `[Website Contact] ${body.subject ?? "No subject"}`;
-        const html = `
-      <p><strong>From:</strong> ${body.name} &lt;${body.email}&gt;</p>
-      <p><strong>Subject:</strong> ${body.subject ?? ""}</p>
-      <hr/>
-      <p>${(body.message ?? "").replace(/\n/g, "<br/>")}</p>
-    `;
+        const mailOptions = {
+            from: process.env.SMTP_USER,
+            to: process.env.NEXT_PUBLIC_EMAIL || "athulrajagopalanp@gmail.com",
+            subject: subject ? `Contact Form: ${subject}` : `New Contact Form Submission from ${name}`,
+            text: `
+Name: ${name}
+Email: ${email}
+Subject: ${subject || "N/A"}
+Message:
+${message}
+            `,
+            html: `
+<h3>New Contact Form Submission</h3>
+<p><strong>Name:</strong> ${name}</p>
+<p><strong>Email:</strong> ${email}</p>
+<p><strong>Message:</strong></p>
+<p>${message.replace(/\n/g, "<br>")}</p>
+            `,
+        };
 
-        await transporter.sendMail({
-            from: `"Website Contact" <${SMTP_USER}>`,
-            to: CONTACT_TO,
-            replyTo: `${body.name} <${body.email}>`,
-            subject,
-            html,
-        });
+        await transporter.sendMail(mailOptions);
 
-        return NextResponse.json({ message: "Message sent" }, { status: 200 });
-    } catch (err: any) {
-        console.error("Contact API error:", err);
-        return NextResponse.json({ message: err?.message ?? "Server error" }, { status: 500 });
+        return NextResponse.json(
+            { message: "Email sent successfully" },
+            { status: 200 }
+        );
+    } catch (error) {
+        console.error("Error sending email:", error);
+        return NextResponse.json(
+            { error: "Failed to send email" },
+            { status: 500 }
+        );
     }
 }

@@ -2,7 +2,8 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { resume } from "@/data/resume";
-import { Calendar, MapPin } from "lucide-react";
+import { Calendar, MapPin, Briefcase } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
 export const Experience = () => {
     return (
@@ -14,13 +15,15 @@ export const Experience = () => {
                     viewport={{ once: true }}
                     className="text-center mb-16"
                 >
-                    <h2 className="text-3xl md:text-4xl font-bold font-heading mb-4">
+                    <h2 className="text-3xl md:text-5xl font-bold font-heading mb-4 tracking-tight">
                         Professional <span className="text-primary">Experience</span>
                     </h2>
-                    <p className="text-gray-600">My journey in the tech industry</p>
+                    <p className="text-muted-foreground text-lg">
+                        My journey in the tech industry
+                    </p>
                 </motion.div>
 
-                <div className="relative border-l border-gray-200 ml-4 md:ml-0 space-y-12">
+                <div className="relative border-l border-border/50 ml-4 md:ml-0 space-y-12">
                     {resume.experience.map((exp, index) => (
                         <motion.div
                             key={index}
@@ -30,37 +33,49 @@ export const Experience = () => {
                             transition={{ delay: index * 0.1 }}
                             className="relative pl-8 md:pl-12"
                         >
-                            <div className="absolute -left-[5px] top-2 w-3 h-3 rounded-full bg-primary shadow-[0_0_10px_rgba(20,184,166,0.5)]" />
+                            <div className="absolute -left-[9px] top-6 w-5 h-5 rounded-full bg-background border-4 border-primary shadow-lg shadow-primary/20" />
 
-                            <div className="glass-card p-6 rounded-xl border border-gray-200 hover:border-primary/30 transition-colors">
-                                <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-2">
-                                    <div>
-                                        <h3 className="text-xl font-bold text-gray-900">{exp.role}</h3>
-                                        <p className="text-primary font-medium">{exp.company}</p>
-                                    </div>
-                                    <div className="flex flex-col items-start md:items-end text-sm text-gray-600 gap-1">
-                                        <div className="flex items-center gap-1">
-                                            <Calendar className="w-4 h-4" />
-                                            <span>{exp.period}</span>
+                            <Card className="bg-secondary/10 border-border/50 hover:border-primary/30 transition-all duration-300">
+                                <CardContent className="p-6 sm:p-8">
+                                    <div className="flex flex-col md:flex-row md:items-start justify-between mb-6 gap-4">
+                                        <div>
+                                            <h3 className="text-xl md:text-2xl font-bold text-foreground flex items-center gap-2">
+                                                {exp.role}
+                                            </h3>
+                                            <div className="flex items-center gap-2 text-primary font-medium mt-1">
+                                                <Briefcase className="w-4 h-4" />
+                                                {exp.company}
+                                            </div>
                                         </div>
-                                        <div className="flex items-center gap-1">
-                                            <MapPin className="w-4 h-4" />
-                                            <span>{exp.location}</span>
+                                        <div className="flex flex-col items-start md:items-end text-sm text-muted-foreground gap-1.5 bg-secondary/30 px-4 py-2 rounded-lg">
+                                            <div className="flex items-center gap-1.5">
+                                                <Calendar className="w-3.5 h-3.5" />
+                                                <span>{exp.period}</span>
+                                            </div>
+                                            <div className="flex items-center gap-1.5">
+                                                <MapPin className="w-3.5 h-3.5" />
+                                                <span>{exp.location}</span>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                <p className="text-gray-700 mb-4">{exp.description}</p>
+                                    <p className="text-foreground/80 mb-6 leading-relaxed">
+                                        {exp.description}
+                                    </p>
 
-                                <ul className="space-y-2">
-                                    {exp.achievements.map((item, i) => (
-                                        <li key={i} className="text-sm text-gray-600 flex items-start gap-2">
-                                            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0" />
-                                            {item}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
+                                    <ul className="space-y-3">
+                                        {exp.achievements.map((item, i) => (
+                                            <li
+                                                key={i}
+                                                className="text-sm text-muted-foreground flex items-start gap-3"
+                                            >
+                                                <span className="mt-2 w-1.5 h-1.5 rounded-full bg-primary/60 shrink-0" />
+                                                <span className="leading-relaxed">{item}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </CardContent>
+                            </Card>
                         </motion.div>
                     ))}
                 </div>

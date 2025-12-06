@@ -10,6 +10,7 @@ export const resume = {
         location: process.env.NEXT_PUBLIC_LOCATION || "India",
         tagline: "Building Scalable Full-Stack Systems & Custom Freelance Solutions",
         bio: "I am a Freelance Full-Stack Developer with a deep focus on Python backends and modern React frontends. I specialize in architecting scalable real-time systems, automating complex business workflows, and building personalized web solutions for clients. From high-performance APIs to sleek user interfaces, I deliver end-to-end products that drive business value.",
+        resumeLink: process.env.NEXT_PUBLIC_RESUME_LINK || "/resume.pdf",
     },
     skills: {
         languages: ["Python3", "JavaScript", "SQL"],

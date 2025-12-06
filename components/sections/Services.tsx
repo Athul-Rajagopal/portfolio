@@ -3,8 +3,15 @@ import React from "react";
 import { motion } from "framer-motion";
 import { resume } from "@/data/resume";
 import { Server, Zap, Bot, Code, Layout } from "lucide-react";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, React.ElementType> = {
     Server: Server,
     Zap: Zap,
     Bot: Bot,
@@ -23,10 +30,12 @@ export const Services = () => {
                     transition={{ duration: 0.6 }}
                     className="text-center mb-16"
                 >
-                    <h2 className="text-3xl md:text-4xl font-bold font-heading mb-4">
+                    <h2 className="text-3xl md:text-5xl font-bold font-heading mb-4 tracking-tight">
                         My <span className="text-primary">Services</span>
                     </h2>
-                    <p className="text-gray-600">Specialized solutions for your business needs</p>
+                    <p className="text-muted-foreground text-lg">
+                        Specialized solutions for your business needs
+                    </p>
                 </motion.div>
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -41,29 +50,34 @@ export const Services = () => {
                                 transition={{
                                     delay: index * 0.1,
                                     duration: 0.5,
-                                    ease: "easeOut"
+                                    ease: "easeOut",
                                 }}
                                 whileHover={{
                                     y: -8,
-                                    transition: { duration: 0.3 }
+                                    transition: { duration: 0.3 },
                                 }}
-                                className="group p-6 rounded-2xl bg-white border border-gray-200 hover:border-primary/50 hover:shadow-xl transition-all duration-300"
                             >
-                                <motion.div
-                                    className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors"
-                                    whileHover={{
-                                        rotate: [0, -10, 10, -10, 0],
-                                        transition: { duration: 0.5 }
-                                    }}
-                                >
-                                    <Icon className="w-6 h-6 text-primary" />
-                                </motion.div>
-                                <h3 className="text-xl font-bold mb-3 group-hover:text-primary transition-colors">
-                                    {service.title}
-                                </h3>
-                                <p className="text-gray-600 text-sm leading-relaxed">
-                                    {service.description}
-                                </p>
+                                <Card className="h-full bg-secondary/10 border-border/50 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300">
+                                    <CardHeader>
+                                        <motion.div
+                                            className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors"
+                                            whileHover={{
+                                                rotate: [0, -10, 10, -10, 0],
+                                                transition: { duration: 0.5 },
+                                            }}
+                                        >
+                                            <Icon className="w-6 h-6 text-primary" />
+                                        </motion.div>
+                                        <CardTitle className="text-xl font-bold">
+                                            {service.title}
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <CardDescription className="text-base leading-relaxed">
+                                            {service.description}
+                                        </CardDescription>
+                                    </CardContent>
+                                </Card>
                             </motion.div>
                         );
                     })}

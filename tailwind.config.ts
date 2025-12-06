@@ -1,51 +1,78 @@
 import type { Config } from "tailwindcss";
-// robust import for flattenColorPalette
-const flattenColorPalette =
-    // try ESM default or fallback to CJS export
-    (require("tailwindcss/lib/util/flattenColorPalette")?.default ??
-        require("tailwindcss/lib/util/flattenColorPalette"));
+const {
+    default: flattenColorPalette,
+} = require("tailwindcss/lib/util/flattenColorPalette");
 
 const config: Config = {
+    darkMode: ["class"],
     content: [
         "./pages/**/*.{js,ts,jsx,tsx,mdx}",
         "./components/**/*.{js,ts,jsx,tsx,mdx}",
         "./app/**/*.{js,ts,jsx,tsx,mdx}",
     ],
-    darkMode: "class",
     theme: {
+        container: {
+            center: true,
+            padding: "2rem",
+            screens: {
+                "2xl": "1400px",
+            },
+        },
         extend: {
             colors: {
-                background: "#020617", // Deep Slate-950
-                foreground: "#f8fafc", // Slate-50
+                border: "hsl(var(--border))",
+                input: "hsl(var(--input))",
+                ring: "hsl(var(--ring))",
+                background: "hsl(var(--background))",
+                foreground: "hsl(var(--foreground))",
                 primary: {
-                    DEFAULT: "#14b8a6", // Teal-500
-                    foreground: "#ffffff",
+                    DEFAULT: "hsl(var(--primary))",
+                    foreground: "hsl(var(--primary-foreground))",
                 },
                 secondary: {
-                    DEFAULT: "#1e293b", // Slate-800
-                    foreground: "#ffffff",
+                    DEFAULT: "hsl(var(--secondary))",
+                    foreground: "hsl(var(--secondary-foreground))",
                 },
-                accent: {
-                    DEFAULT: "#0f172a", // Slate-900
-                    foreground: "#14b8a6",
+                destructive: {
+                    DEFAULT: "hsl(var(--destructive))",
+                    foreground: "hsl(var(--destructive-foreground))",
                 },
                 muted: {
-                    DEFAULT: "#334155", // Slate-700
-                    foreground: "#94a3b8", // Slate-400
+                    DEFAULT: "hsl(var(--muted))",
+                    foreground: "hsl(var(--muted-foreground))",
                 },
-                border: "#1e293b", // Slate-800
-                card: "#0f172a", // Slate-900
+                accent: {
+                    DEFAULT: "hsl(var(--accent))",
+                    foreground: "hsl(var(--accent-foreground))",
+                },
+                popover: {
+                    DEFAULT: "hsl(var(--popover))",
+                    foreground: "hsl(var(--popover-foreground))",
+                },
+                card: {
+                    DEFAULT: "hsl(var(--card))",
+                    foreground: "hsl(var(--card-foreground))",
+                },
+            },
+            borderRadius: {
+                lg: "var(--radius)",
+                md: "calc(var(--radius) - 2px)",
+                sm: "calc(var(--radius) - 4px)",
             },
             fontFamily: {
                 sans: ["var(--font-inter)", "sans-serif"],
                 heading: ["var(--font-outfit)", "sans-serif"],
                 mono: ["var(--font-roboto-mono)", "monospace"],
             },
-            animation: {
-                "meteor-effect": "meteor 5s linear infinite",
-                shimmer: "shimmer 2s linear infinite",
-            },
             keyframes: {
+                "accordion-down": {
+                    from: { height: "0" },
+                    to: { height: "var(--radix-accordion-content-height)" },
+                },
+                "accordion-up": {
+                    from: { height: "var(--radix-accordion-content-height)" },
+                    to: { height: "0" },
+                },
                 meteor: {
                     "0%": { transform: "rotate(215deg) translateX(0)", opacity: "1" },
                     "70%": { opacity: "1" },
@@ -62,23 +89,35 @@ const config: Config = {
                         backgroundPosition: "-200% 0",
                     },
                 },
+                spotlight: {
+                    "0%": {
+                        opacity: "0",
+                        transform: "translate(-72%, -62%) scale(0.5)",
+                    },
+                    "100%": {
+                        opacity: "1",
+                        transform: "translate(-50%,-40%) scale(1)",
+                    },
+                },
+            },
+            animation: {
+                "accordion-down": "accordion-down 0.2s ease-out",
+                "accordion-up": "accordion-up 0.2s ease-out",
+                "meteor-effect": "meteor 5s linear infinite",
+                shimmer: "shimmer 2s linear infinite",
+                spotlight: "spotlight 2s ease .75s 1 forwards",
             },
         },
     },
-    plugins: [addVariablesForColors],
+    plugins: [require("tailwindcss-animate"), addVariablesForColors],
 };
 
-// create safe css variable names like --color-primary-400 or --color-background
+// This plugin adds each Tailwind color as a global CSS variable, e.g. var(--gray-200).
 function addVariablesForColors({ addBase, theme }: any) {
-    const allColors = flattenColorPalette(theme("colors") || {});
-    const newVars: Record<string, string> = {};
-
-    Object.entries(allColors).forEach(([key, val]) => {
-        // normalize: "primary" | "primary-500" | "background"
-        const safeKey = `--color-${key.replace(/\./g, "-")}`;
-        // values may be objects or strings; flattenColorPalette returns strings
-        newVars[safeKey] = String(val);
-    });
+    const allColors = flattenColorPalette(theme("colors"));
+    const newVars = Object.fromEntries(
+        Object.entries(allColors).map(([key, val]) => [`--${key}`, val])
+    );
 
     addBase({
         ":root": newVars,

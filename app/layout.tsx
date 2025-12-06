@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Outfit, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import { resume } from "@/data/resume";
+import { ScrollProgress } from "@/components/ui/scroll-progress";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
@@ -25,7 +26,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className={`${inter.variable} ${outfit.variable} ${robotoMono.variable} antialiased bg-background text-foreground`}>
+      <body className={`${inter.variable} ${outfit.variable} ${robotoMono.variable} antialiased bg-background text-foreground selection:bg-primary/20 selection:text-primary`}>
+        <ScrollProgress />
         {children}
       </body>
     </html>
